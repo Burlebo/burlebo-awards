@@ -85,6 +85,17 @@ input::placeholder,textarea::placeholder{color:#4E4E57}
 .aw-opt input{margin:3px 0 0;accent-color:var(--blaze);flex:none;width:15px;height:15px}
 .aw-name{font-weight:700;font-size:13.5px;letter-spacing:.02em;text-transform:uppercase;display:block}
 .aw-desc{color:var(--dim);font-size:12.5px;line-height:1.45;margin-top:3px;display:block}
+.aw-opt > span:last-child{flex:1}
+.aw-opt.voted{cursor:not-allowed;background:#0A0A0C;border-color:var(--line)}
+.aw-opt.voted:hover{background:#0A0A0C;border-color:var(--line)}
+.aw-opt.voted .aw-name,.aw-opt.voted .aw-desc{opacity:.45}
+.aw-badge{flex:none;align-self:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:700;color:var(--blaze);border:1px solid var(--blaze-dim);
+  border-radius:2px;padding:3px 8px;white-space:nowrap}
+.votednote{font-size:12.5px;color:var(--dim);margin:0 0 9px}
+.votednote b{color:var(--blaze)}
+.notice{background:rgba(255,107,26,.08);border:1px solid var(--blaze-dim);color:var(--white);border-radius:2px;
+  padding:11px 13px;font-size:13.5px;margin-top:10px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blaze);
   color:#140E06;border:0;border-radius:2px;padding:13px 22px;font-family:var(--sans);font-size:13px;
@@ -246,28 +257,34 @@ const MARK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAEaCAYAAABejCMw
 document.getElementById("logo").src = LOGO;
 
 const AWARDS = [
-  ["Mr. BURLEBO",
+  ["MR. / MS. BURLEBO",
    "Embodies all five core values. Leads with humility, brings a spirit of joy, is all in, does what is right, and always finds a way. Truly embodies what it means to be BURLEBO."],
   ["OFFICE MVP",
    "Embodies Core Value #4, We Do What Is Right. Acts with integrity at HQ, tells the truth, and keeps their word. Makes the right call even when it is difficult, inconvenient, or costs them something."],
   ["WAREHOUSE MVP",
    "Embodies Core Value #4, We Do What Is Right. Does the job the right way on the floor, every time. Keeps their word and chooses what is right over what is easy, even when no one is watching."],
-  ["OFFICE MOST SELFLESS",
-   "Embodies Core Value #1, We Lead With Humility. Puts people first. Stays available, listens, and is willing to learn from anyone. No task is beneath them, and they never ask for credit."],
-  ["WAREHOUSE MOST SELFLESS",
-   "Embodies Core Value #1, We Lead With Humility. Jumps in wherever they are needed on the floor and helps before anyone has to ask. Serves the team without needing a title or the spotlight."],
-  ["OFFICE MOST RELIABLE",
-   "Embodies Core Value #3, We Are Committed. All in for BURLEBO and the team. Does what they said they would do, every time, and chooses the team over themselves."],
-  ["WAREHOUSE MOST RELIABLE",
-   "Embodies Core Value #3, We Are Committed. There every shift, ready to go, and all in. The one the team counts on when it absolutely has to get done."],
-  ["OFFICE NEWCOMER OF THE YEAR",
-   "Embodies Core Value #5, We Will Find a Way. New this year and already hands-on, resourceful, and determined. Does not wait for perfect conditions; figures it out and takes ownership."],
-  ["WAREHOUSE NEWCOMER OF THE YEAR",
-   "Embodies Core Value #5, We Will Find a Way. New to the floor and already solving problems, taking ownership, and going the extra mile to get the job done."],
-  ["OFFICE HYPE MAN",
-   "Embodies Core Value #2, We Have a Spirit of Joy. Works hard, laughs often, and celebrates every win, big and small. Brings the energy that makes BURLEBO a better place to work."],
-  ["WAREHOUSE HYPE MAN",
+  ["OFFICE LEADING WITH HUMILITY",
+   "Embodies Core Value #1, We Lead With Humility. Believes nothing is more important than people. Stays available, listens intently, and learns from anyone. Never too important to serve, help, or admit when they are wrong."],
+  ["WAREHOUSE LEADING WITH HUMILITY",
+   "Embodies Core Value #1, We Lead With Humility. Jumps in wherever they are needed on the floor and helps before anyone has to ask. No title or success makes them too important to serve the team."],
+  ["OFFICE RUNS ON COMMITMENT",
+   "Embodies Core Value #3, We Are Committed. All in for BURLEBO, their teammates, and what we are building together. Chooses the team over themselves and protects what makes BURLEBO special as we grow."],
+  ["WAREHOUSE RUNS ON COMMITMENT",
+   "Embodies Core Value #3, We Are Committed. There every shift, ready to go, and all in. Cares deeply about the team and brings the commitment it takes when it absolutely has to get done."],
+  ["OFFICE ROOKIE OF THE YEAR",
+   "Embodies Core Value #5, We Will Find a Way. New this year and already hands-on, resourceful, and determined. Does not wait for perfect conditions or stop at the first obstacle; figures it out and takes ownership."],
+  ["WAREHOUSE ROOKIE OF THE YEAR",
+   "Embodies Core Value #5, We Will Find a Way. New to the floor and already solving problems, taking ownership, and going the extra mile to get the job done, no matter the season."],
+  ["OFFICE SPIRIT OF JOY",
+   "Embodies Core Value #2, We Have a Spirit of Joy. Works hard, laughs often, and celebrates every win, big and small. Enjoys the journey and brings the energy that makes BURLEBO a better place to work."],
+  ["WAREHOUSE SPIRIT OF JOY",
    "Embodies Core Value #2, We Have a Spirit of Joy. Brings the energy that carries a shift, celebrates the wins, and makes the long days better for everyone around them."],
+  ["FOR THE ATHLETE",
+   "This award goes to someone who brings their best to the game, puts in the work when no one\u2019s watching, and makes the people around them better."],
+  ["FOR THE OUTDOORS",
+   "This award goes to someone who makes time for life outside, takes care of the places they love, and is always willing to take someone new along."],
+  ["FOR THE FAMILY",
+   "This award goes to someone who shows up for their family, makes time for the little things, and gives the people around them a place to belong."],
   ["BEST EMPLOYEE EVER",
    "Open to anyone, for anything. A big win, a small kindness, or someone who just makes every day better. If they deserve a shout-out, this is the place."]
 ];
@@ -470,6 +487,7 @@ function renderForm(){
       </div>
       <div class="fieldwrap">
         <label class="fl">Award</label>
+        <p class="votednote" id="votednote" hidden></p>
         <div class="awardsel">
           ${OTHER_AWARDS.map(([n,d],i)=>`
             <label class="aw-opt" data-aw="${esc(n)}">
@@ -488,10 +506,12 @@ function renderForm(){
     </div>`;
 
   $("home").addEventListener("click", renderHome);
-  nomCombo = wireCombo("nominator", () => PEOPLE, () => { subCombo.reset(); syncHelp(); });
+  nomCombo = wireCombo("nominator", () => PEOPLE,
+    v => { subCombo.reset(); syncHelp(); markVoted(v); });
   subCombo = wireCombo("nominee", () => PEOPLE.filter(n => n !== nomCombo.value));
 
-  document.querySelectorAll(".aw-opt").forEach(el => el.addEventListener("click", () => {
+  document.querySelectorAll(".aw-opt").forEach(el => el.addEventListener("click", ev => {
+    if(el.classList.contains("voted")){ ev.preventDefault(); return; }
     pickedAward = el.dataset.aw;
     document.querySelectorAll(".aw-opt").forEach(x => x.classList.toggle("sel", x === el));
   }));
@@ -503,6 +523,49 @@ function renderForm(){
       : "You cannot nominate yourself.";
   }
   window.scrollTo({ top:0 });
+}
+
+/* ---- "Voted" markers ----
+   Asks the database which awards a person has already nominated for.
+   Only award names come back, never who they picked. If the lookup
+   function is not installed yet, the form just works without markers. */
+async function fetchMyVotes(name){
+  const { data, error } = await db.rpc("awards_my_votes", { p_name: name });
+  return error ? null : (data || []);
+}
+
+let voteToken = 0;
+async function markVoted(name){
+  const token = ++voteToken;
+  const note = $("votednote");
+  document.querySelectorAll(".aw-opt").forEach(el => {
+    el.classList.remove("voted");
+    el.querySelector("input").disabled = false;
+    el.querySelector(".aw-badge")?.remove();
+  });
+  if(note) note.hidden = true;
+  if(!name) return;
+
+  const votes = await fetchMyVotes(name);
+  if(token !== voteToken || !votes || !$("votednote")) return;  // stale, failed, or left the form
+  const done = new Set(votes.map(v => v.award));
+  let count = 0;
+  document.querySelectorAll(".aw-opt").forEach(el => {
+    if(!done.has(el.dataset.aw)) return;
+    count++;
+    el.classList.add("voted");
+    el.classList.remove("sel");
+    const input = el.querySelector("input");
+    input.checked = false; input.disabled = true;
+    el.insertAdjacentHTML("beforeend", `<span class="aw-badge">Voted</span>`);
+    if(pickedAward === el.dataset.aw) pickedAward = "";
+  });
+  const total = OTHER_AWARDS.length;
+  note.innerHTML = count === 0 ? ""
+    : count === total
+      ? `<b>You have voted in every award.</b> Thank you!`
+      : `You have voted in <b>${count} of ${total}</b> awards. Those are marked Voted below.`;
+  note.hidden = count === 0;
 }
 
 async function submitEntry(){
@@ -552,6 +615,7 @@ function renderBeeForm(){
       <div class="fieldwrap">
         <label class="fl" for="bee-voter">Who are you?</label>
         ${combo("bee-voter","Start typing your name\u2026")}
+        <div id="bee-voted"></div>
       </div>
       <div class="fieldwrap">
         <label class="fl" for="bee-pick">Who are you voting for?</label>
@@ -572,7 +636,8 @@ function renderBeeForm(){
     </div>`;
 
   $("home").addEventListener("click", renderHome);
-  beeVoter = wireCombo("bee-voter", () => PEOPLE, () => { beePick.reset(); syncHelp(); });
+  beeVoter = wireCombo("bee-voter", () => PEOPLE,
+    v => { beePick.reset(); syncHelp(); checkBeeVoted(v); });
   beePick  = wireCombo("bee-pick", () => PEOPLE.filter(n => n !== beeVoter.value));
   $("bee-submit").addEventListener("click", submitBee);
   function syncHelp(){
@@ -581,6 +646,22 @@ function renderBeeForm(){
       : "You cannot vote for yourself.";
   }
   window.scrollTo({ top:0 });
+}
+
+/* Weekly vote: if this person already voted this week, say so and
+   lock the button. The database decides what "this week" is. */
+let beeToken = 0;
+async function checkBeeVoted(name){
+  const token = ++beeToken;
+  const box = $("bee-voted"), btn = $("bee-submit");
+  box.innerHTML = ""; btn.disabled = false;
+  if(!name) return;
+  const votes = await fetchMyVotes(name);
+  if(token !== beeToken || !votes || !$("bee-voted")) return;
+  if(votes.some(v => v.award === BEE && v.this_week)){
+    box.innerHTML = `<div class="notice"><b>Voted</b> — you have already voted this week. Voting opens back up on Monday.</div>`;
+    btn.disabled = true;
+  }
 }
 
 async function submitBee(){
