@@ -244,6 +244,7 @@ h2.sec{font-size:22px;font-weight:800;font-style:italic;text-transform:uppercase
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* ============================================================
    CONFIG
@@ -800,6 +801,7 @@ function renderAwards(){
     <p class="sub">${DATA.length} total nomination${DATA.length===1?"":"s"} across ${AWARDS.length} awards. Click an award to see who has been named.</p>
     <div class="tools">
       <button class="btn sm" id="xall">Export everything (.xlsx)</button>
+      <button class="btn sm" id="strips">Print strips for the cup (PDF)</button>
       <button class="btn ghost sm" id="lb">Leaderboard</button>
       <button class="btn ghost sm" id="people">Manage people (${PEOPLE.length})</button>
       <button class="btn ghost sm" id="logout">Log out</button>
@@ -819,6 +821,7 @@ function renderAwards(){
   document.querySelectorAll(".bubble").forEach(b =>
     b.addEventListener("click", () => b.dataset.aw === BEE ? renderBeeWeeks() : renderAward(b.dataset.aw)));
   $("xall").addEventListener("click", exportAll);
+  $("strips").addEventListener("click", exportStrips);
   $("people").addEventListener("click", renderPeople);
   $("lb").addEventListener("click", () => renderLeaderboard());
   $("logout").addEventListener("click", () => {
@@ -1278,6 +1281,89 @@ function exportRows(rows, sheet, file){
 
 function exportAward(award){
   exportRows(awardSheet(award), award, `BURLEBO Awards - ${award}`);
+}
+
+/* ============================================================
+   CUP STRIPS: every vote ever, one strip each, ready to cut out.
+   "Voter to Nominee", the award, then what they wrote.
+   ============================================================ */
+const pdfText = s => String(s ?? "")
+  .replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"')
+  .replace(/[–—]/g, "-").replace(/…/g, "...").replace(/ /g, " ")
+  .replace(/[^\x09\x0A\x0D\x20-\x7E¡-ÿ]/g, "")   // drop emoji etc. the PDF font can't draw
+  .replace(/[ \t]{2,}/g, " ").replace(/[ \t]+\n/g, "\n").trim();
+
+function exportStrips(){
+  if(!DATA.length){ toast("Nothing to export"); return; }
+  if(!window.jspdf){ toast("PDF tool did not load. Refresh and try again."); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"pt", format:"letter" });
+  const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
+  const M = 40, PAD = 14, W = PW - M*2, TW = W - PAD*2;
+  const NAME = 14, AWARD = 8.5, BODY = 11, LH = 1.32;
+  // measure without kerning: jsPDF kerns when measuring but not when drawing
+  const tw = t => doc.getStringUnitWidth(t, { kerning:{} }) * doc.getFontSize();
+
+  const entries = DATA.slice().sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+  let y = M;
+  const cutLine = yy => {
+    doc.setDrawColor(150); doc.setLineWidth(.6); doc.setLineDashPattern([4,3], 0);
+    doc.line(M, yy, PW - M, yy); doc.setLineDashPattern([], 0);
+  };
+
+  entries.forEach(e => {
+    const from = pdfText(e.nominator), to = pdfText(e.nominee);
+    const award = (e.award === BEE ? `${BEE} - ${weekLabel(weekKey(e))}` : e.award).toUpperCase();
+    const said = pdfText(e.comment) || "(no comment)";
+
+    doc.setFont("helvetica","normal"); doc.setFontSize(BODY);
+    const lines = doc.splitTextToSize(said, TW);
+    // bold names might not fit on one line together; wrap the whole heading if needed
+    doc.setFont("helvetica","bold"); doc.setFontSize(NAME);
+    const headFits = tw(`${from} ${to}`) + tw("to") + NAME*0.6 <= TW;
+    const headH = (headFits ? 1 : 2) * NAME * LH;
+    const h = PAD + headH + AWARD*LH + 6 + lines.length*BODY*LH + PAD;
+
+    if(y + h > PH - M){ doc.addPage(); y = M; }
+    if(y === M) cutLine(y);
+    let ty = y + PAD + NAME;
+
+    // "Coy Needham to Jake Walls"
+    let x = M + PAD;
+    doc.setFont("helvetica","bold"); doc.setFontSize(NAME); doc.setTextColor(10);
+    doc.text(from, x, ty);
+    if(headFits){
+      const GAP = NAME * 0.3;
+      x += tw(from) + GAP;
+      doc.setFont("helvetica","normal"); doc.setTextColor(110); doc.text("to", x, ty);
+      x += tw("to") + GAP;
+      doc.setFont("helvetica","bold"); doc.setTextColor(10); doc.text(to, x, ty);
+    } else {
+      ty += NAME*LH;
+      doc.setFont("helvetica","normal"); doc.setTextColor(110); doc.text("to", M + PAD, ty);
+      doc.setFont("helvetica","bold"); doc.setTextColor(10);
+      doc.text(to, M + PAD + tw("to") + NAME * 0.3, ty);
+    }
+
+    ty += AWARD*LH + 4;
+    doc.setFont("helvetica","bold"); doc.setFontSize(AWARD); doc.setTextColor(120);
+    doc.setCharSpace(.8); doc.text(pdfText(award), M + PAD, ty); doc.setCharSpace(0);
+
+    ty += 6 + BODY*LH;
+    doc.setFont("helvetica","normal"); doc.setFontSize(BODY); doc.setTextColor(30);
+    lines.forEach((ln, i) => doc.text(ln, M + PAD, ty + i*BODY*LH));
+
+    y += h; cutLine(y);
+  });
+
+  const pages = doc.getNumberOfPages();
+  for(let i = 1; i <= pages; i++){
+    doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(150);
+    doc.text(`BURLEBO Awards - ${entries.length} votes - page ${i} of ${pages}`, PW/2, PH - 18, { align:"center" });
+  }
+  const d = new Date().toISOString().slice(0,10);
+  doc.save(`BURLEBO Awards - Cup Strips ${d}.pdf`);
+  toast(`Downloaded ${entries.length} strips`);
 }
 
 function exportAll(){
